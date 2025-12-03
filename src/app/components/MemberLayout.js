@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import "../globals.css";
-import SessionWrapper from "./SessionWrapper";
 import MemberHeader from "./MemberHeader";
 import Membersidebar from "./Membersidebar";
 
@@ -18,26 +17,24 @@ const geistMono = localFont({
 
 export default function MemberLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <SessionWrapper>
-          {/* 1) fixed header */}
-          <MemberHeader />
+    <div
+      className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-black`}
+    >
+      {/* 1) fixed header */}
+      <MemberHeader />
 
-          {/* 2) fixed sidebar */}
-          <Membersidebar />
+      {/* 2) fixed sidebar */}
+      <Membersidebar />
 
-          {/**
-            3) main content is padded down by the header (pt-16 = 4rem)
-               and pushed right by the sidebar (ml-64 = 16rem),
-               then allowed to scroll.
-          **/}
-          <main className="pt-16 ml-48 pr-4 py-4 pl-0 min-h-screen overflow-auto">
-            {children}
-          </main>
-        </SessionWrapper>
-      </body>
-    </html>
+      {/**
+        3) main content is padded down by the header (pt-16 = 4rem)
+           and pushed right by the sidebar (ml-48 = 12rem),
+           then allowed to scroll.
+      **/}
+      <main className="pt-16 ml-48 pr-4 py-4 pl-0 min-h-screen overflow-auto">
+        {children}
+      </main>
+    </div>
   );
 }
 
