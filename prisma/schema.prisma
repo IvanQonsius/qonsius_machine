@@ -42,5 +42,20 @@ model Concept {
   // who owns this concept
   conceptOwner   Individual @relation(fields: [conceptOwnerId], references: [id])
   conceptOwnerId Int
+
+  // relations to other concepts
+  parentRelations ConceptRelation[] @relation("ConceptParents")
+  childRelations  ConceptRelation[] @relation("ConceptChildren")
 }
 
+model ConceptRelation {
+  id       Int     @id @default(autoincrement())
+  parent   Concept @relation("ConceptParents", fields: [parentId], references: [id])
+  parentId String
+  child    Concept @relation("ConceptChildren", fields: [childId], references: [id])
+  childId  String
+
+  @@unique([parentId, childId])
+  @@index([parentId])
+  @@index([childId])
+}

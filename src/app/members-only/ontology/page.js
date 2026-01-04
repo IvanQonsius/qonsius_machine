@@ -7,6 +7,7 @@ export default function OntologyPage() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [parentSelections, setParentSelections] = useState({})
 
   // Form state for creating a new concept
   const [form, setForm] = useState({
@@ -142,6 +143,59 @@ export default function OntologyPage() {
     } catch (e) {
       console.error('Delete error:', e)
       setError(e.message)
+    }
+  }
+
+  const handleAddParents = async childId => {
+    const selectedParents = parentSelections[childId] || []
+    if (selectedParents.length === 0) return
+    setError('')
+    setLoading(true)
+    try {
+      const validParents = selectedParents.filter(id => id !== childId)
+      await Promise.all(
+        validParents.map(parentId =>
+          fetch('/api/ontology/relations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ parentId, childId }),
+          }).then(async res => {
+            if (!res.ok) {
+              const text = await res.text()
+              throw new Error(text || 'Failed to add parent.')
+            }
+          })
+        )
+      )
+      setParentSelections(prev => ({ ...prev, [childId]: [] }))
+      await fetchItems()
+    } catch (e) {
+      console.error('Add parent error:', e)
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRemoveParent = async (parentId, childId) => {
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch('/api/ontology/relations', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ parentId, childId }),
+      })
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(text || 'Failed to remove parent.')
+      }
+      await fetchItems()
+    } catch (e) {
+      console.error('Remove parent error:', e)
+      setError(e.message)
+    } finally {
+      setLoading(false)
     }
   }
 
