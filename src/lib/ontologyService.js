@@ -5,8 +5,8 @@ export function listConceptsForUser(userId) {
   return prisma.concept.findMany({
     where: { conceptOwnerId: userId },
     include: {
-      parentRelations: { include: { parent: true } },
-      childRelations: { include: { child: true } },
+      parentRelations: { include: { parent: true, child: true } },
+      childRelations: { include: { child: true, parent: true } },
     },
   })
 }
@@ -15,8 +15,8 @@ export function createConceptForUser(userId, data) {
   return prisma.concept.create({
     data: { ...data, conceptOwnerId: userId },
     include: {
-      parentRelations: { include: { parent: true } },
-      childRelations: { include: { child: true } },
+      parentRelations: { include: { parent: true, child: true } },
+      childRelations: { include: { child: true, parent: true } },
     },
   })
 }
@@ -26,16 +26,23 @@ export function updateConcept(id, data) {
     where: { id },
     data,
     include: {
-      parentRelations: { include: { parent: true } },
-      childRelations: { include: { child: true } },
+      parentRelations: { include: { parent: true, child: true } },
+      childRelations: { include: { child: true, parent: true } },
     },
   })
 }
 
 export function deleteConcept(id) {
-  return prisma.concept.delete({
-    where: { id }
-  })
+  return prisma.$transaction([
+    prisma.conceptRelation.deleteMany({
+      where: {
+        OR: [{ parentId: id }, { childId: id }],
+      },
+    }),
+    prisma.concept.delete({
+      where: { id },
+    }),
+  ])
 }
 
 async function ensureConceptsOwned(userId, ids) {
@@ -115,3 +122,6 @@ export async function removeParent(userId, parentId, childId) {
     where: { id: relation.id },
   })
 }
+
+
+
